@@ -32,7 +32,9 @@ export interface TracedLayer {
 
 export interface PolygonLayer {
   paletteIndex: number;
-  polygons: number[][][];
+  /** Polygons grouped by source SVG <path> element. Each group's contours
+   *  share an EvenOdd fill relationship (outer boundary + holes). */
+  pathGroups: number[][][][];
 }
 
 export interface MeshData {

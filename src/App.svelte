@@ -9,12 +9,11 @@
   import { selectedPictogram } from './lib/stores/pictogramStore';
   import { quantizeResult, filamentMappings } from './lib/stores/colorMapStore';
   import { blockConfig } from './lib/stores/blockConfigStore';
-  import { assembledModel, modelBuilding } from './lib/stores/modelStore';
+  import { assembledModel, modelBuilding, modelError, modelWarnings } from './lib/stores/modelStore';
   import { assembleModel } from './lib/pipeline/modelAssembler';
 
   let debounceTimer: ReturnType<typeof setTimeout>;
 
-  // Reactive model rebuild: when quantize result, mappings, or config change
   $effect(() => {
     const qr = $quantizeResult;
     const mappings = $filamentMappings;
@@ -28,12 +27,18 @@
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(async () => {
       modelBuilding.set(true);
+      modelError.set(null);
+      modelWarnings.set([]);
       try {
-        const model = await assembleModel(qr, config, mappings);
-        assembledModel.set(model);
+        const result = await assembleModel(qr, config, mappings, (baseModel) => {
+          assembledModel.set(baseModel);
+        });
+        assembledModel.set(result.model);
+        modelWarnings.set(result.warnings);
       } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
         console.error('Model assembly failed:', err);
-        assembledModel.set(null);
+        modelError.set(msg);
       } finally {
         modelBuilding.set(false);
       }
@@ -52,6 +57,17 @@
     <BlockConfig />
     <ColorPalette />
     <ExportPanel />
+
+    {#if $modelWarnings.length > 0}
+      <details class="diagnostics">
+        <summary>Pipeline diagnostics ({$modelWarnings.length})</summary>
+        <ul>
+          {#each $modelWarnings as w}
+            <li>{w}</li>
+          {/each}
+        </ul>
+      </details>
+    {/if}
   {:else}
     <PictogramGrid />
   {/if}
@@ -63,7 +79,10 @@
   {#if $selectedPictogram}
     <div class="viewport-wrapper">
       {#if $modelBuilding}
-        <div class="building-overlay">Building model...</div>
+        <div class="status-overlay">Building model...</div>
+      {/if}
+      {#if $modelError}
+        <div class="error-overlay">{$modelError}</div>
       {/if}
       <Viewport3D />
     </div>
@@ -91,8 +110,8 @@
   .main {
     flex: 1;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    align-items: stretch;
+    justify-content: stretch;
     position: relative;
   }
   .viewport-wrapper {
@@ -100,18 +119,28 @@
     height: 100%;
     position: relative;
   }
-  .building-overlay {
+  .status-overlay,
+  .error-overlay {
     position: absolute;
     top: 12px;
     left: 50%;
     transform: translateX(-50%);
-    background: var(--surface);
-    color: var(--accent);
     padding: 6px 16px;
     border-radius: 6px;
     font-size: 13px;
     z-index: 10;
     border: 1px solid var(--border);
+    max-width: 80%;
+    text-align: center;
+  }
+  .status-overlay {
+    background: var(--surface);
+    color: var(--accent);
+  }
+  .error-overlay {
+    background: #3e1a1a;
+    color: #ff6b6b;
+    border-color: #5c2a2a;
   }
   .back-btn {
     padding: 4px 0;
@@ -124,8 +153,26 @@
   .back-btn:hover {
     text-decoration: underline;
   }
+  .diagnostics {
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 8px 0;
+  }
+  .diagnostics summary {
+    cursor: pointer;
+    color: var(--accent);
+  }
+  .diagnostics ul {
+    margin: 4px 0;
+    padding-left: 16px;
+  }
+  .diagnostics li {
+    padding: 1px 0;
+    word-break: break-all;
+  }
   .placeholder {
     color: var(--text-muted);
     font-size: 14px;
+    margin: auto;
   }
 </style>

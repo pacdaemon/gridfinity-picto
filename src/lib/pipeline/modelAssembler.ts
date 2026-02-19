@@ -1,7 +1,7 @@
-import type { ManifoldToplevel } from 'manifold-3d';
 import type {
   AssembledModel,
   BlockConfig,
+  ColoredMesh,
   FilamentMapping,
   QuantizeResult,
 } from './types';
@@ -11,6 +11,11 @@ import { layersToPolygons } from './svgToPolygons';
 import { buildBlock, blockHeight, manifoldToMeshData } from './gridfinityBase';
 import { buildEmbossLayer } from './embossBuilder';
 
+export interface AssembleResult {
+  model: AssembledModel;
+  warnings: string[];
+}
+
 /**
  * Full pipeline: quantized image + config + mappings -> assembled 3D model.
  */
@@ -18,50 +23,86 @@ export async function assembleModel(
   qr: QuantizeResult,
   config: BlockConfig,
   mappings: FilamentMapping[],
-): Promise<AssembledModel> {
+  onBaseReady?: (model: AssembledModel) => void,
+): Promise<AssembleResult> {
+  const warnings: string[] = [];
   const wasm = await getManifold();
   const topZ = blockHeight(config);
 
-  // Build base block
+  // Step 1: Build base block
   const baseManifold = buildBlock(wasm, config);
-  const baseMesh = manifoldToMeshData(wasm, baseManifold);
+  const baseMesh = manifoldToMeshData(baseManifold);
   baseManifold.delete();
 
-  // Find the base/background filament color (first mapping that is background or first non-skipped)
   const bgMapping = mappings.find((m) => m.skip) ?? mappings[0];
   const baseColor = bgMapping?.filamentColor ?? '#cccccc';
 
-  // Trace non-skipped color layers
-  const tracedLayers = await traceAllLayers(qr);
-  const polyLayers = layersToPolygons(tracedLayers, qr);
+  const baseModel: AssembledModel = {
+    baseMesh: { mesh: baseMesh, color: baseColor, name: 'Base' },
+    embossMeshes: [],
+  };
 
-  // Build emboss bodies
-  const embossMeshes: AssembledModel['embossMeshes'] = [];
+  onBaseReady?.(baseModel);
 
-  for (const polyLayer of polyLayers) {
-    const mapping = mappings.find((m) => m.paletteIndex === polyLayer.paletteIndex);
-    if (!mapping || mapping.skip) continue;
+  // Step 2: Trace color layers
+  let embossMeshes: ColoredMesh[] = [];
+  try {
+    const traceResult = await traceAllLayers(qr);
+    warnings.push(...traceResult.diagnostics);
 
-    const embossManifold = buildEmbossLayer(
-      wasm,
-      polyLayer,
-      config.embossHeight,
-      topZ,
-    );
-    if (!embossManifold) continue;
+    const polyLayers = layersToPolygons(traceResult.layers);
 
-    const mesh = manifoldToMeshData(wasm, embossManifold);
-    embossManifold.delete();
+    for (const polyLayer of polyLayers) {
+      const mapping = mappings.find((m) => m.paletteIndex === polyLayer.paletteIndex);
+      if (!mapping || mapping.skip) continue;
 
-    embossMeshes.push({
-      mesh,
-      color: mapping.filamentColor,
-      name: mapping.filamentName,
-    });
+      const totalPolys = polyLayer.pathGroups.reduce((s, g) => s + g.length, 0);
+      warnings.push(
+        `Layer "${mapping.filamentName}": ${polyLayer.pathGroups.length} path groups, ${totalPolys} polygons`
+      );
+
+      if (polyLayer.pathGroups.length === 0) continue;
+
+      try {
+        const embossResult = buildEmbossLayer(
+          wasm,
+          polyLayer,
+          config.embossHeight,
+          topZ,
+        );
+
+        warnings.push(`Layer "${mapping.filamentName}": ${embossResult.diagnostic}`);
+
+        if (!embossResult.manifold) continue;
+
+        const mesh = manifoldToMeshData(embossResult.manifold);
+        embossResult.manifold.delete();
+
+        warnings.push(
+          `Layer "${mapping.filamentName}": emboss OK, ` +
+          `${mesh.vertices.length / 3} verts, ${mesh.indices.length / 3} tris`
+        );
+
+        embossMeshes.push({
+          mesh,
+          color: mapping.filamentColor,
+          name: mapping.filamentName,
+        });
+      } catch (layerErr) {
+        warnings.push(`Layer "${mapping.filamentName}": emboss FAILED — ${layerErr}`);
+      }
+    }
+  } catch (traceErr) {
+    warnings.push(`Tracing failed: ${traceErr}`);
   }
 
+  warnings.push(`Final: ${embossMeshes.length} emboss layers built`);
+
   return {
-    baseMesh: { mesh: baseMesh, color: baseColor, name: 'Base' },
-    embossMeshes,
+    model: {
+      baseMesh: baseModel.baseMesh,
+      embossMeshes,
+    },
+    warnings,
   };
 }

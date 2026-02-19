@@ -1,6 +1,7 @@
 <script lang="ts">
   import { filamentMappings, quantizeResult, initMappingsFromPalette } from '../stores/colorMapStore';
   import { selectedPictogram } from '../stores/pictogramStore';
+  import { modelError } from '../stores/modelStore';
   import { pictogramUrl } from '../services/arasaac';
   import { loadImageData, quantize } from '../pipeline/colorQuantize';
   import ColorSwatch from './ColorSwatch.svelte';
@@ -15,10 +16,15 @@
     const picto = $selectedPictogram;
     if (!picto) return;
     loading = true;
+    modelError.set(null);
     try {
       const imageData = await loadImageData(pictogramUrl(picto._id, 2500));
       const result = quantize(imageData, maxColors);
       initMappingsFromPalette(result);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error('Color extraction failed:', err);
+      modelError.set(`Color extraction failed: ${msg}`);
     } finally {
       loading = false;
     }
