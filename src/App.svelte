@@ -6,6 +6,7 @@
   import ExportPanel from './lib/components/ExportPanel.svelte';
   import Attribution from './lib/components/Attribution.svelte';
   import Viewport3D from './lib/components/Viewport3D.svelte';
+  import HelpModal from './lib/components/HelpModal.svelte';
   import { selectedPictogram } from './lib/stores/pictogramStore';
   import { quantizeResult, filamentMappings } from './lib/stores/colorMapStore';
   import { blockConfig } from './lib/stores/blockConfigStore';
@@ -13,6 +14,8 @@
   import { assembleModel } from './lib/pipeline/modelAssembler';
   import { locale, t, supportedLocales, type Locale } from './lib/i18n';
 
+  const HELP_SEEN_KEY = 'gridfinity-picto-help-seen';
+  let showHelp = $state(!localStorage.getItem(HELP_SEEN_KEY));
   let debounceTimer: ReturnType<typeof setTimeout>;
   let lastLabelPictoId: number | null = null;
 
@@ -91,6 +94,7 @@
   <div class="title-row">
     <h1 class="title">Gridfinity Picto</h1>
     <div class="title-actions">
+      <button class="help-btn" onclick={() => showHelp = true} aria-label="Help">?</button>
       <select class="lang-select" value={$locale} onchange={onLocaleChange}>
         {#each supportedLocales as loc}
           <option value={loc}>{localeLabels[loc]}</option>
@@ -146,6 +150,10 @@
   {/if}
 </main>
 
+{#if showHelp}
+  <HelpModal onclose={() => { showHelp = false; localStorage.setItem(HELP_SEEN_KEY, '1'); }} />
+{/if}
+
 <style>
   .sidebar {
     width: 350px;
@@ -171,6 +179,26 @@
     display: flex;
     align-items: center;
     gap: 8px;
+  }
+  .help-btn {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .help-btn:hover {
+    color: var(--accent);
+    border-color: var(--accent);
   }
   .lang-select {
     padding: 2px 4px;
