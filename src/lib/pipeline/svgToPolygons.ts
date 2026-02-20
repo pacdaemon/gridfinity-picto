@@ -23,21 +23,25 @@ export function layersToPolygons(
   for (const layer of layers) {
     const groups: number[][][][] = [];
     for (const d of layer.svgPaths) {
-      const polys = pathDataToPolys(d, { tolerance: 1, decimals: 4 });
-      const group: number[][][] = [];
-      for (const poly of polys) {
-        if (poly.length >= 3) {
-          group.push(poly);
-          for (const [x, y] of poly) {
-            if (x < minX) minX = x;
-            if (y < minY) minY = y;
-            if (x > maxX) maxX = x;
-            if (y > maxY) maxY = y;
+      try {
+        const polys = pathDataToPolys(d, { tolerance: 1, decimals: 4 });
+        const group: number[][][] = [];
+        for (const poly of polys) {
+          if (poly.length >= 3) {
+            group.push(poly);
+            for (const [x, y] of poly) {
+              if (x < minX) minX = x;
+              if (y < minY) minY = y;
+              if (x > maxX) maxX = x;
+              if (y > maxY) maxY = y;
+            }
           }
         }
-      }
-      if (group.length > 0) {
-        groups.push(group);
+        if (group.length > 0) {
+          groups.push(group);
+        }
+      } catch {
+        // Skip unparseable path data
       }
     }
     rawLayers.push({ paletteIndex: layer.paletteIndex, groups });

@@ -64,53 +64,38 @@ function createMaskCanvas(
   return { canvas: smallCanvas, traceWidth: tw, traceHeight: th };
 }
 
-interface ExtractedSvg {
-  paths: string[];
-  /** Width of the SVG coordinate space (from width attr or viewBox). */
-  svgWidth: number;
-  /** Height of the SVG coordinate space (from width attr or viewBox). */
-  svgHeight: number;
+const WHITE_FILLS = new Set(['white', '#ffffff', '#fff', 'rgb(255,255,255)']);
+
+/**
+ * Get the effective fill color of an element, walking up to parent <g> elements.
+ */
+function getEffectiveFill(el: Element): string {
+  let node: Element | null = el;
+  while (node) {
+    const fill = node.getAttribute('fill');
+    if (fill) return fill.toLowerCase().trim();
+    node = node.parentElement;
+  }
+  return 'black'; // SVG default
 }
 
 /**
- * Extract SVG path `d` attributes and the coordinate-space dimensions
- * from an SVG string. Potrace applies a default scale factor (typically 10x)
- * so the SVG dimensions differ from the input bitmap size.
+ * Extract foreground SVG path `d` attributes from potrace SVG output.
+ * Skips paths whose effective fill (own or inherited from parent <g>) is white.
  */
-function extractSvg(svgString: string, fallbackW: number, fallbackH: number): ExtractedSvg {
+function extractPaths(svgString: string): string[] {
   const parser = new DOMParser();
   const doc = parser.parseFromString(svgString, 'image/svg+xml');
-  const svgEl = doc.querySelector('svg');
-
-  let svgWidth = fallbackW;
-  let svgHeight = fallbackH;
-
-  if (svgEl) {
-    // Prefer viewBox, fall back to width/height attributes
-    const vb = svgEl.getAttribute('viewBox');
-    if (vb) {
-      const parts = vb.split(/[\s,]+/).map(Number);
-      if (parts.length === 4 && parts.every((n) => !isNaN(n))) {
-        svgWidth = parts[2];
-        svgHeight = parts[3];
-      }
-    } else {
-      const w = parseFloat(svgEl.getAttribute('width') ?? '');
-      const h = parseFloat(svgEl.getAttribute('height') ?? '');
-      if (w > 0 && h > 0) {
-        svgWidth = w;
-        svgHeight = h;
-      }
-    }
-  }
-
   const pathEls = doc.querySelectorAll('path');
   const paths: string[] = [];
   for (const path of pathEls) {
     const d = path.getAttribute('d');
-    if (d) paths.push(d);
+    if (!d) continue;
+    const fill = getEffectiveFill(path);
+    if (WHITE_FILLS.has(fill)) continue;
+    paths.push(d);
   }
-  return { paths, svgWidth, svgHeight };
+  return paths;
 }
 
 export interface TraceResult {
@@ -152,14 +137,14 @@ export async function traceAllLayers(
         opttolerance: 0.2,
       });
 
-      const { paths, svgWidth, svgHeight } = extractSvg(svg, tw, th);
-      // Use the SVG coordinate space (potrace may apply a scale factor)
-      traceWidth = svgWidth;
-      traceHeight = svgHeight;
+      traceWidth = tw;
+      traceHeight = th;
+
+      const paths = extractPaths(typeof svg === 'string' ? svg : '');
 
       diagnostics.push(
         `Color ${i} (rgb ${entry.color.r},${entry.color.g},${entry.color.b}): ` +
-        `${paths.length} paths (bitmap ${tw}x${th}, svg ${svgWidth}x${svgHeight})`
+        `${paths.length} paths (traced at ${tw}x${th})`
       );
 
       if (paths.length > 0) {
