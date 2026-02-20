@@ -1,5 +1,6 @@
 <script lang="ts">
   import { debouncedSearch, searching } from '../stores/pictogramStore';
+  import { t } from '../i18n';
 
   let query = $state('');
 
@@ -11,7 +12,7 @@
 <div class="search-bar">
   <input
     type="text"
-    placeholder="Search pictograms..."
+    placeholder={$t['search.placeholder']}
     bind:value={query}
     oninput={onInput}
   />

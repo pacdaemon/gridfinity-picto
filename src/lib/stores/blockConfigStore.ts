@@ -7,4 +7,7 @@ export const blockConfig = writable<BlockConfig>({
   heightUnits: 1,
   magnets: true,
   embossHeight: DEFAULT_EMBOSS_HEIGHT,
+  labelText: '',
+  labelPosition: 'below',
+  labelColor: '#ffffff',
 });

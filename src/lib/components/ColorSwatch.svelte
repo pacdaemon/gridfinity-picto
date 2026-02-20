@@ -2,6 +2,7 @@
   import type { FilamentMapping } from '../pipeline/types';
   import { updateMapping } from '../stores/colorMapStore';
   import { rgbToHex } from '../utils/colorUtils';
+  import { t } from '../i18n';
 
   let { mapping, total }: { mapping: FilamentMapping; total: number } = $props();
 
@@ -31,18 +32,18 @@
         type="color"
         value={mapping.filamentColor}
         onchange={onColorChange}
-        title="Filament color"
+        title={$t['swatch.filamentColor']}
       />
       <input
         type="text"
         value={mapping.filamentName}
         onchange={onNameChange}
         class="name-input"
-        placeholder="Filament name"
+        placeholder={$t['swatch.filamentName']}
       />
     </div>
     <button class="skip-btn" onclick={toggleSkip}>
-      {mapping.skip ? 'Enable' : 'Skip'}
+      {mapping.skip ? $t['swatch.enable'] : $t['swatch.skip']}
     </button>
   </div>
 </div>

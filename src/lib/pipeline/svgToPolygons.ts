@@ -60,7 +60,7 @@ export function layersToPolygons(
       group.map((poly) =>
         poly.map(([x, y]) => [
           (x - centerX) * scale,
-          -(y - centerY) * scale, // flip Y
+          (y - centerY) * scale,
         ]),
       ),
     );

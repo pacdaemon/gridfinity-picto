@@ -23,6 +23,7 @@
     "esm-potrace-wasm": "^0.4.1",
     "fflate": "^0.8.2",
     "manifold-3d": "^3.3.2",
+    "opentype.js": "^1.3.4",
     "svg-path-to-polygons": "^0.1.0",
     "three": "^0.183.0"
   }

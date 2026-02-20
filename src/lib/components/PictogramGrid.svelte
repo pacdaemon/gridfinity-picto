@@ -1,5 +1,6 @@
 <script lang="ts">
   import { searchResults } from '../stores/pictogramStore';
+  import { t } from '../i18n';
   import PictogramCard from './PictogramCard.svelte';
 </script>
 
@@ -10,7 +11,7 @@
     {/each}
   </div>
 {:else}
-  <p class="hint">Search for a pictogram above to get started.</p>
+  <p class="hint">{$t['grid.hint']}</p>
 {/if}
 
 <style>

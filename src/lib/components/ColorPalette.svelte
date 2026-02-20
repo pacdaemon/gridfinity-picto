@@ -4,6 +4,7 @@
   import { modelError } from '../stores/modelStore';
   import { pictogramUrl } from '../services/arasaac';
   import { loadImageData, quantize } from '../pipeline/colorQuantize';
+  import { t } from '../i18n';
   import ColorSwatch from './ColorSwatch.svelte';
 
   let maxColors = $state(8);
@@ -45,7 +46,7 @@
   <div class="palette-panel">
     <div class="controls">
       <label>
-        Colors: {maxColors}
+        {$t['palette.colors'](maxColors)}
         <input
           type="range"
           min="2"
@@ -55,7 +56,7 @@
         />
       </label>
       {#if loading}
-        <span class="loading">Extracting...</span>
+        <span class="loading">{$t['palette.extracting']}</span>
       {/if}
     </div>
 
