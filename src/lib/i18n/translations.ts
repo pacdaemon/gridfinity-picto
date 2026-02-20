@@ -45,6 +45,19 @@ export interface TranslationSet {
 
   // Attribution
   'attribution.text': string;
+
+  // Help
+  'help.title': string;
+  'help.search': string;
+  'help.blockType': string;
+  'help.blockHeight': string;
+  'help.magnets': string;
+  'help.emboss': string;
+  'help.label': string;
+  'help.colors': string;
+  'help.filament': string;
+  'help.export': string;
+  'help.close': string;
 }
 
 const en: TranslationSet = {
@@ -86,6 +99,18 @@ const en: TranslationSet = {
 
   'attribution.text':
     'Pictograms by <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.',
+
+  'help.title': 'How to Use',
+  'help.search': 'Type a keyword to find pictograms from the ARASAAC library.',
+  'help.blockType': 'Tile sits flat; Bin has walls to hold small items.',
+  'help.blockHeight': 'Height in Gridfinity units (1 u = 7 mm).',
+  'help.magnets': 'Add holes on the underside for 6 × 2 mm magnets.',
+  'help.emboss': 'How far the pictogram is raised above the surface.',
+  'help.label': 'Emboss a text label above or below the image.',
+  'help.colors': 'Colors are extracted from the pictogram automatically.',
+  'help.filament': 'Map each color to a filament for multi-color printing.',
+  'help.export': '3MF keeps colors for multi-color printers; STL ZIP gives one file per color.',
+  'help.close': 'Close',
 };
 
 const es: TranslationSet = {
@@ -127,6 +152,18 @@ const es: TranslationSet = {
 
   'attribution.text':
     'Pictogramas de <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, bajo licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.',
+
+  'help.title': 'Cómo usar',
+  'help.search': 'Escribe una palabra clave para buscar pictogramas en la biblioteca ARASAAC.',
+  'help.blockType': 'Baldosa queda plana; Cajón tiene paredes para objetos pequeños.',
+  'help.blockHeight': 'Altura en unidades Gridfinity (1 u = 7 mm).',
+  'help.magnets': 'Añade agujeros en la base para imanes de 6 × 2 mm.',
+  'help.emboss': 'Cuánto sobresale el pictograma de la superficie.',
+  'help.label': 'Graba una etiqueta de texto encima o debajo de la imagen.',
+  'help.colors': 'Los colores se extraen del pictograma automáticamente.',
+  'help.filament': 'Asigna cada color a un filamento para impresión multicolor.',
+  'help.export': '3MF conserva colores para impresoras multicolor; STL ZIP da un archivo por color.',
+  'help.close': 'Cerrar',
 };
 
 const ca: TranslationSet = {
@@ -168,6 +205,18 @@ const ca: TranslationSet = {
 
   'attribution.text':
     'Pictogrames d\u2019<a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, sota llic\u00e8ncia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.',
+
+  'help.title': 'Com fer servir',
+  'help.search': 'Escriu una paraula clau per cercar pictogrames a la biblioteca ARASAAC.',
+  'help.blockType': 'Rajola queda plana; Calaix té parets per a objectes petits.',
+  'help.blockHeight': 'Alçada en unitats Gridfinity (1 u = 7 mm).',
+  'help.magnets': 'Afegeix forats a la base per a imants de 6 × 2 mm.',
+  'help.emboss': 'Quant sobresurt el pictograma de la superfície.',
+  'help.label': 'Grava una etiqueta de text a sobre o a sota de la imatge.',
+  'help.colors': 'Els colors s\u2019extreuen del pictograma automàticament.',
+  'help.filament': 'Assigna cada color a un filament per a impressió multicolor.',
+  'help.export': '3MF conserva colors per a impressores multicolor; STL ZIP dona un fitxer per color.',
+  'help.close': 'Tanca',
 };
 
 export const supportedLocales = ['en', 'es', 'ca'] as const;
