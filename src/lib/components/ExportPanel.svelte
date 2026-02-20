@@ -1,6 +1,7 @@
 <script lang="ts">
   import { assembledModel } from '../stores/modelStore';
   import { downloadThreeMf, downloadStlZip } from '../export/download';
+  import { t } from '../i18n';
 
   let hasModel = $derived($assembledModel !== null);
 
@@ -15,10 +16,10 @@
 
 <div class="export-panel">
   <button class="btn primary" disabled={!hasModel} onclick={exportThreeMf}>
-    Download 3MF
+    {$t['export.threeMf']}
   </button>
   <button class="btn" disabled={!hasModel} onclick={exportStl}>
-    Download STL (ZIP)
+    {$t['export.stlZip']}
   </button>
 </div>
 

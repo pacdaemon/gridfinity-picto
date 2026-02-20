@@ -1,5 +1,6 @@
 <script lang="ts">
   import { blockConfig } from '../stores/blockConfigStore';
+  import { t } from '../i18n';
   import type { BlockConfig } from '../pipeline/types';
 
   let config = $derived($blockConfig);
@@ -10,11 +11,11 @@
 </script>
 
 <div class="block-config">
-  <h3>Block Settings</h3>
+  <h3>{$t['block.heading']}</h3>
 
   <div class="row">
     <label class="radio-group">
-      <span class="label">Type:</span>
+      <span class="label">{$t['block.type']}</span>
       <label>
         <input
           type="radio"
@@ -22,7 +23,7 @@
           value="tile"
           checked={config.type === 'tile'}
           onchange={() => update({ type: 'tile' })}
-        /> Tile
+        /> {$t['block.tile']}
       </label>
       <label>
         <input
@@ -31,14 +32,14 @@
           value="bin"
           checked={config.type === 'bin'}
           onchange={() => update({ type: 'bin' })}
-        /> Bin
+        /> {$t['block.bin']}
       </label>
     </label>
   </div>
 
   <div class="row">
     <label>
-      Height units: {config.heightUnits}
+      {$t['block.heightUnits'](config.heightUnits)}
       <input
         type="range"
         min="1"
@@ -56,13 +57,13 @@
         checked={config.magnets}
         onchange={(e) => update({ magnets: (e.target as HTMLInputElement).checked })}
       />
-      Magnet holes
+      {$t['block.magnets']}
     </label>
   </div>
 
   <div class="row">
     <label>
-      Emboss: {config.embossHeight.toFixed(1)}mm
+      {$t['block.emboss'](config.embossHeight.toFixed(1))}
       <input
         type="range"
         min="0.2"

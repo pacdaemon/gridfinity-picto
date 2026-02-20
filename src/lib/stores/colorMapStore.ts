@@ -1,6 +1,7 @@
-import { writable, derived } from 'svelte/store';
+import { writable, derived, get } from 'svelte/store';
 import type { FilamentMapping, QuantizeResult } from '../pipeline/types';
 import { rgbToHex } from '../utils/colorUtils';
+import { t } from '../i18n';
 
 export const quantizeResult = writable<QuantizeResult | null>(null);
 export const filamentMappings = writable<FilamentMapping[]>([]);
@@ -15,7 +16,7 @@ export function initMappingsFromPalette(result: QuantizeResult): void {
     paletteIndex: i,
     originalColor: entry.color,
     filamentColor: rgbToHex(entry.color),
-    filamentName: entry.isBackground ? 'Background' : `Color ${i}`,
+    filamentName: entry.isBackground ? get(t)['swatch.background'] : get(t)['swatch.colorN'](i),
     skip: entry.isBackground,
   }));
   filamentMappings.set(mappings);
