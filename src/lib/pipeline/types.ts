@@ -59,4 +59,7 @@ export interface BlockConfig {
   heightUnits: number;
   magnets: boolean;
   embossHeight: number;
+  labelText: string;
+  labelPosition: 'above' | 'below';
+  labelColor: string;
 }

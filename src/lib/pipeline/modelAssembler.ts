@@ -10,6 +10,8 @@ import { traceAllLayers } from './maskTrace';
 import { layersToPolygons } from './svgToPolygons';
 import { buildBlock, blockHeight, manifoldToMeshData } from './gridfinityBase';
 import { buildEmbossLayer } from './embossBuilder';
+import { buildTextLayer } from './textBuilder';
+import { ENGRAVE_SIZE, TEXT_ZONE_HEIGHT, TEXT_ZONE_TOTAL } from '../utils/constants';
 
 export interface AssembleResult {
   model: AssembledModel;
@@ -52,6 +54,26 @@ export async function assembleModel(
 
     const polyLayers = layersToPolygons(traceResult.layers);
 
+    // If label is enabled, shrink and reposition pictogram to make room for text
+    const hasLabel = config.labelText.trim().length > 0;
+    if (hasLabel) {
+      const pictoScale = (ENGRAVE_SIZE - TEXT_ZONE_TOTAL) / ENGRAVE_SIZE;
+      const pictoOffsetY = config.labelPosition === 'below'
+        ? TEXT_ZONE_TOTAL / 2
+        : -TEXT_ZONE_TOTAL / 2;
+
+      for (const polyLayer of polyLayers) {
+        for (const group of polyLayer.pathGroups) {
+          for (const poly of group) {
+            for (const pt of poly) {
+              pt[0] = pt[0] * pictoScale;
+              pt[1] = pt[1] * pictoScale + pictoOffsetY;
+            }
+          }
+        }
+      }
+    }
+
     for (const polyLayer of polyLayers) {
       const mapping = mappings.find((m) => m.paletteIndex === polyLayer.paletteIndex);
       if (!mapping || mapping.skip) continue;
@@ -90,6 +112,38 @@ export async function assembleModel(
         });
       } catch (layerErr) {
         warnings.push(`Layer "${mapping.filamentName}": emboss FAILED — ${layerErr}`);
+      }
+    }
+
+    // Build text label layer
+    if (hasLabel) {
+      const textCenterY = config.labelPosition === 'below'
+        ? -(ENGRAVE_SIZE / 2 - TEXT_ZONE_HEIGHT / 2)
+        : (ENGRAVE_SIZE / 2 - TEXT_ZONE_HEIGHT / 2);
+
+      try {
+        const textMesh = await buildTextLayer(
+          wasm,
+          config.labelText.trim(),
+          ENGRAVE_SIZE,
+          TEXT_ZONE_HEIGHT,
+          textCenterY,
+          config.embossHeight,
+          topZ,
+        );
+
+        if (textMesh) {
+          embossMeshes.push({
+            mesh: textMesh,
+            color: config.labelColor,
+            name: 'Label',
+          });
+          warnings.push(`Label: text mesh OK, ${textMesh.vertices.length / 3} verts`);
+        } else {
+          warnings.push('Label: text produced no geometry');
+        }
+      } catch (textErr) {
+        warnings.push(`Label: text mesh FAILED — ${textErr}`);
       }
     }
   } catch (traceErr) {

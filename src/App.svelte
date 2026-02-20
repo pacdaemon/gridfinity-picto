@@ -14,6 +14,36 @@
   import { locale, t, supportedLocales, type Locale } from './lib/i18n';
 
   let debounceTimer: ReturnType<typeof setTimeout>;
+  let lastLabelPictoId: number | null = null;
+
+  function contrastColor(hex: string): string {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.5 ? '#000000' : '#ffffff';
+  }
+
+  // Auto-fill label text and color when a new pictogram is selected
+  $effect(() => {
+    const picto = $selectedPictogram;
+    const mappings = $filamentMappings;
+
+    if (!picto || mappings.length === 0) return;
+    if (picto._id === lastLabelPictoId) return;
+
+    lastLabelPictoId = picto._id;
+
+    const keyword = picto.keywords[0]?.keyword ?? '';
+    const bgMapping = mappings.find((m) => m.skip) ?? mappings[0];
+    const baseColor = bgMapping?.filamentColor ?? '#cccccc';
+
+    blockConfig.update((c) => ({
+      ...c,
+      labelText: keyword,
+      labelColor: contrastColor(baseColor),
+    }));
+  });
 
   $effect(() => {
     const qr = $quantizeResult;

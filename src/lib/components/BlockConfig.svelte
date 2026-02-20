@@ -4,6 +4,7 @@
   import type { BlockConfig } from '../pipeline/types';
 
   let config = $derived($blockConfig);
+  let labelEnabled = $derived(config.labelText.trim().length > 0);
 
   function update(partial: Partial<BlockConfig>) {
     blockConfig.update((c) => ({ ...c, ...partial }));
@@ -74,6 +75,74 @@
       />
     </label>
   </div>
+
+  <h3>{$t['label.heading']}</h3>
+
+  <div class="row">
+    <label>
+      <input
+        type="checkbox"
+        checked={labelEnabled}
+        onchange={(e) => {
+          const checked = (e.target as HTMLInputElement).checked;
+          if (!checked) {
+            update({ labelText: '' });
+          } else {
+            update({ labelText: config.labelText || 'label' });
+          }
+        }}
+      />
+      {$t['label.enable']}
+    </label>
+  </div>
+
+  {#if labelEnabled}
+    <div class="row">
+      <label class="text-label">
+        {$t['label.text']}
+        <input
+          type="text"
+          class="text-input"
+          value={config.labelText}
+          oninput={(e) => update({ labelText: (e.target as HTMLInputElement).value })}
+        />
+      </label>
+    </div>
+
+    <div class="row">
+      <label class="radio-group">
+        <label>
+          <input
+            type="radio"
+            name="labelPos"
+            value="above"
+            checked={config.labelPosition === 'above'}
+            onchange={() => update({ labelPosition: 'above' })}
+          /> {$t['label.above']}
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="labelPos"
+            value="below"
+            checked={config.labelPosition === 'below'}
+            onchange={() => update({ labelPosition: 'below' })}
+          /> {$t['label.below']}
+        </label>
+      </label>
+    </div>
+
+    <div class="row">
+      <label>
+        {$t['label.color']}
+        <input
+          type="color"
+          value={config.labelColor}
+          onchange={(e) => update({ labelColor: (e.target as HTMLInputElement).value })}
+        />
+      </label>
+    </div>
+  {/if}
 </div>
 
 <style>
@@ -112,5 +181,30 @@
   input[type='radio'],
   input[type='checkbox'] {
     accent-color: var(--accent);
+  }
+  .text-label {
+    flex: 1;
+  }
+  .text-input {
+    flex: 1;
+    padding: 3px 6px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+  }
+  .text-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  input[type='color'] {
+    width: 32px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    background: none;
   }
 </style>

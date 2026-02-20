@@ -41,3 +41,11 @@ export const DEFAULT_EMBOSS_HEIGHT = 0.6;
 /** Engrave area = BASE_TOP - 2 * ENGRAVE_PADDING */
 export const ENGRAVE_PADDING = 3.0;
 export const ENGRAVE_SIZE = BASE_TOP - 2 * ENGRAVE_PADDING;
+
+// --- Text label ---
+/** Height reserved for the text zone (mm) */
+export const TEXT_ZONE_HEIGHT = 5;
+/** Gap between text and pictogram (mm) */
+export const TEXT_GAP = 1;
+/** Total vertical space consumed by text zone + gap */
+export const TEXT_ZONE_TOTAL = TEXT_ZONE_HEIGHT + TEXT_GAP;

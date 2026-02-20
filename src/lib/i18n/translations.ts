@@ -31,6 +31,14 @@ export interface TranslationSet {
   'swatch.background': string;
   'swatch.colorN': (i: number) => string;
 
+  // Label
+  'label.heading': string;
+  'label.enable': string;
+  'label.text': string;
+  'label.above': string;
+  'label.below': string;
+  'label.color': string;
+
   // ExportPanel
   'export.threeMf': string;
   'export.stlZip': string;
@@ -55,6 +63,13 @@ const en: TranslationSet = {
   'block.heightUnits': (n) => `Height units: ${n}`,
   'block.magnets': 'Magnet holes',
   'block.emboss': (mm) => `Emboss: ${mm}mm`,
+
+  'label.heading': 'Text Label',
+  'label.enable': 'Show label',
+  'label.text': 'Label text',
+  'label.above': 'Above',
+  'label.below': 'Below',
+  'label.color': 'Label color',
 
   'palette.colors': (n) => `Colors: ${n}`,
   'palette.extracting': 'Extracting\u2026',
@@ -90,6 +105,13 @@ const es: TranslationSet = {
   'block.magnets': 'Agujeros para imanes',
   'block.emboss': (mm) => `Relieve: ${mm}mm`,
 
+  'label.heading': 'Etiqueta de texto',
+  'label.enable': 'Mostrar etiqueta',
+  'label.text': 'Texto de etiqueta',
+  'label.above': 'Arriba',
+  'label.below': 'Abajo',
+  'label.color': 'Color de etiqueta',
+
   'palette.colors': (n) => `Colores: ${n}`,
   'palette.extracting': 'Extrayendo\u2026',
 
@@ -123,6 +145,13 @@ const ca: TranslationSet = {
   'block.heightUnits': (n) => `Unitats d\u2019al\u00e7ada: ${n}`,
   'block.magnets': 'Forats per a imants',
   'block.emboss': (mm) => `Relleu: ${mm}mm`,
+
+  'label.heading': 'Etiqueta de text',
+  'label.enable': 'Mostra etiqueta',
+  'label.text': 'Text de l\u2019etiqueta',
+  'label.above': 'A dalt',
+  'label.below': 'A baix',
+  'label.color': 'Color de l\u2019etiqueta',
 
   'palette.colors': (n) => `Colors: ${n}`,
   'palette.extracting': 'Extraient\u2026',
