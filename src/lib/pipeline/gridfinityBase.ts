@@ -10,10 +10,13 @@ import {
   MAGNET_DIAMETER,
   MAGNET_DEPTH,
   MAGNET_INSET,
-  BIN_WALL_THICKNESS,
   HEIGHT_UNIT,
   GRID_UNIT,
   BASE_CHAMFER_1,
+  ENGRAVE_SIZE,
+  SLOT_DEPTH,
+  SLOT_OPENING,
+  TEXT_ZONE_TOTAL,
 } from '../utils/constants';
 
 /**
@@ -140,6 +143,69 @@ function buildStackingLip(wasm: ManifoldToplevel, topZ: number): Manifold {
   return placed;
 }
 
+/**
+ * Build a slot (recessed pocket + insertion slit) for a printed card.
+ */
+function buildSlot(wasm: ManifoldToplevel, config: BlockConfig, topZ: number): Manifold {
+  const hasLabel = config.labelText.trim().length > 0;
+
+  // Pocket dimensions — same logic as emboss shrink
+  const pocketW = ENGRAVE_SIZE;
+  let pocketH = ENGRAVE_SIZE;
+  let pocketOffsetY = 0;
+
+  if (hasLabel) {
+    pocketH = ENGRAVE_SIZE - TEXT_ZONE_TOTAL;
+    pocketOffsetY = config.labelPosition === 'below'
+      ? TEXT_ZONE_TOTAL / 2
+      : -TEXT_ZONE_TOTAL / 2;
+  }
+
+  // Pocket: rounded rect extruded SLOT_DEPTH, positioned at top surface
+  const pocketProfile = roundedRect(wasm, pocketW, pocketH, 1.0);
+  const pocketExtruded = pocketProfile.extrude(SLOT_DEPTH);
+  pocketProfile.delete();
+  const pocket = pocketExtruded.translate([0, pocketOffsetY, topZ - SLOT_DEPTH]);
+  pocketExtruded.delete();
+
+  // Slit: thin opening from pocket edge to past the block perimeter.
+  // Opens on the edge opposite to the label (or +Y if no label).
+  const slitWidth = pocketW;
+  const halfBase = BASE_TOP / 2;
+  const halfPocket = pocketH / 2;
+
+  // Slit extends from pocket edge to beyond the block edge
+  const slitLength = halfBase - (halfPocket - Math.abs(pocketOffsetY)) + 1;
+
+  const slitProfile = wasm.CrossSection.square([slitWidth, slitLength], false);
+  const slitExtruded = slitProfile.extrude(SLOT_OPENING);
+  slitProfile.delete();
+
+  // Position: centered on X, extending from pocket edge outward
+  let slitY: number;
+  if (!hasLabel || config.labelPosition === 'below') {
+    // Open on +Y side (top edge)
+    slitY = pocketOffsetY + halfPocket;
+  } else {
+    // Label is above, open on -Y side (bottom edge)
+    slitY = pocketOffsetY - halfPocket - slitLength;
+  }
+
+  const slit = slitExtruded.translate([
+    -slitWidth / 2,
+    slitY,
+    topZ - SLOT_OPENING,
+  ]);
+  slitExtruded.delete();
+
+  // Union pocket + slit
+  const combined = pocket.add(slit);
+  pocket.delete();
+  slit.delete();
+
+  return combined;
+}
+
 /** Compute total block height including base. */
 export function blockHeight(config: BlockConfig): number {
   return BASE_TOTAL_HEIGHT + config.heightUnits * HEIGHT_UNIT;
@@ -170,24 +236,13 @@ export function buildBlock(wasm: ManifoldToplevel, config: BlockConfig): Manifol
     body = afterMagnets;
   }
 
-  // Bin mode: hollow out the interior
-  if (config.type === 'bin') {
-    const innerWidth = BASE_TOP - 2 * BIN_WALL_THICKNESS;
-    const innerRadius = CORNER_RADIUS > BIN_WALL_THICKNESS ? CORNER_RADIUS - BIN_WALL_THICKNESS : 0.5;
-    const innerProfile = roundedRect(wasm, innerWidth, innerWidth, innerRadius);
-    const innerHeight = totalHeight - BASE_TOTAL_HEIGHT;
-    if (innerHeight > 0) {
-      const cavityExtruded = innerProfile.extrude(innerHeight + 1);
-      innerProfile.delete();
-      const cavity = cavityExtruded.translate([0, 0, BASE_TOTAL_HEIGHT]);
-      cavityExtruded.delete();
-      const afterCavity = body.subtract(cavity);
-      body.delete();
-      cavity.delete();
-      body = afterCavity;
-    } else {
-      innerProfile.delete();
-    }
+  // Slot pocket for printed card
+  if (config.pictogramMode === 'slot') {
+    const slot = buildSlot(wasm, config, totalHeight);
+    const afterSlot = body.subtract(slot);
+    body.delete();
+    slot.delete();
+    body = afterSlot;
   }
 
   // Stacking lip at top

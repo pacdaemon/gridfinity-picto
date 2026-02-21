@@ -1,27 +1,56 @@
 <script lang="ts">
   import { assembledModel } from '../stores/modelStore';
-  import { downloadThreeMf, downloadStlZip } from '../export/download';
+  import { blockConfig } from '../stores/blockConfigStore';
+  import { selectedPictogram } from '../stores/pictogramStore';
+  import { downloadThreeMf, downloadStlZip, downloadSingleStl } from '../export/download';
+  import { downloadPrintableImage } from '../export/printableImage';
   import { t } from '../i18n';
 
   let hasModel = $derived($assembledModel !== null);
+  let config = $derived($blockConfig);
+  let picto = $derived($selectedPictogram);
 
   function exportThreeMf() {
     if ($assembledModel) downloadThreeMf($assembledModel);
   }
 
-  function exportStl() {
+  function exportStlZip() {
     if ($assembledModel) downloadStlZip($assembledModel);
+  }
+
+  function exportSingleStl() {
+    if ($assembledModel) downloadSingleStl($assembledModel);
+  }
+
+  function exportPrintable() {
+    if (!picto) return;
+    const hasLabel = config.labelText.trim().length > 0;
+    downloadPrintableImage(picto._id, hasLabel);
   }
 </script>
 
-<div class="export-panel">
-  <button class="btn primary" disabled={!hasModel} onclick={exportThreeMf}>
-    {$t['export.threeMf']}
-  </button>
-  <button class="btn" disabled={!hasModel} onclick={exportStl}>
-    {$t['export.stlZip']}
-  </button>
-</div>
+{#if config.pictogramMode === 'slot'}
+  <div class="export-panel">
+    <button class="btn primary" disabled={!hasModel} onclick={exportThreeMf}>
+      {$t['export.threeMf']}
+    </button>
+    <button class="btn" disabled={!hasModel} onclick={exportSingleStl}>
+      {$t['export.stl']}
+    </button>
+    <button class="btn" disabled={!picto} onclick={exportPrintable}>
+      {$t['export.printableImage']}
+    </button>
+  </div>
+{:else}
+  <div class="export-panel">
+    <button class="btn primary" disabled={!hasModel} onclick={exportThreeMf}>
+      {$t['export.threeMf']}
+    </button>
+    <button class="btn" disabled={!hasModel} onclick={exportStlZip}>
+      {$t['export.stlZip']}
+    </button>
+  </div>
+{/if}
 
 <style>
   .export-panel {

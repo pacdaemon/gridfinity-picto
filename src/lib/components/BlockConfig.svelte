@@ -15,30 +15,6 @@
   <h3>{$t['block.heading']}</h3>
 
   <div class="row">
-    <label class="radio-group">
-      <span class="label">{$t['block.type']}</span>
-      <label>
-        <input
-          type="radio"
-          name="type"
-          value="tile"
-          checked={config.type === 'tile'}
-          onchange={() => update({ type: 'tile' })}
-        /> {$t['block.tile']}
-      </label>
-      <label>
-        <input
-          type="radio"
-          name="type"
-          value="bin"
-          checked={config.type === 'bin'}
-          onchange={() => update({ type: 'bin' })}
-        /> {$t['block.bin']}
-      </label>
-    </label>
-  </div>
-
-  <div class="row">
     <label>
       {$t['block.heightUnits'](config.heightUnits)}
       <input
@@ -63,85 +39,113 @@
   </div>
 
   <div class="row">
-    <label>
-      {$t['block.emboss'](config.embossHeight.toFixed(1))}
-      <input
-        type="range"
-        min="0.2"
-        max="2.0"
-        step="0.1"
-        value={config.embossHeight}
-        onchange={(e) => update({ embossHeight: parseFloat((e.target as HTMLInputElement).value) })}
-      />
-    </label>
-  </div>
-
-  <h3>{$t['label.heading']}</h3>
-
-  <div class="row">
-    <label>
-      <input
-        type="checkbox"
-        checked={labelEnabled}
-        onchange={(e) => {
-          const checked = (e.target as HTMLInputElement).checked;
-          if (!checked) {
-            update({ labelText: '' });
-          } else {
-            update({ labelText: config.labelText || 'label' });
-          }
-        }}
-      />
-      {$t['label.enable']}
-    </label>
-  </div>
-
-  {#if labelEnabled}
-    <div class="row">
-      <label class="text-label">
-        {$t['label.text']}
+    <label class="radio-group">
+      <span class="label">{$t['block.pictogramMode']}</span>
+      <label>
         <input
-          type="text"
-          class="text-input"
-          value={config.labelText}
-          oninput={(e) => update({ labelText: (e.target as HTMLInputElement).value })}
+          type="radio"
+          name="pictogramMode"
+          value="emboss"
+          checked={config.pictogramMode === 'emboss'}
+          onchange={() => update({ pictogramMode: 'emboss' })}
+        /> {$t['block.embossMode']}
+      </label>
+      <label>
+        <input
+          type="radio"
+          name="pictogramMode"
+          value="slot"
+          checked={config.pictogramMode === 'slot'}
+          onchange={() => update({ pictogramMode: 'slot', labelText: '' })}
+        /> {$t['block.slotMode']}
+      </label>
+    </label>
+  </div>
+
+  {#if config.pictogramMode === 'emboss'}
+    <div class="row">
+      <label>
+        {$t['block.emboss'](config.embossHeight.toFixed(1))}
+        <input
+          type="range"
+          min="0.2"
+          max="2.0"
+          step="0.1"
+          value={config.embossHeight}
+          onchange={(e) => update({ embossHeight: parseFloat((e.target as HTMLInputElement).value) })}
         />
       </label>
     </div>
+  {/if}
 
-    <div class="row">
-      <label class="radio-group">
-        <label>
-          <input
-            type="radio"
-            name="labelPos"
-            value="above"
-            checked={config.labelPosition === 'above'}
-            onchange={() => update({ labelPosition: 'above' })}
-          /> {$t['label.above']}
-        </label>
-        <label>
-          <input
-            type="radio"
-            name="labelPos"
-            value="below"
-            checked={config.labelPosition === 'below'}
-            onchange={() => update({ labelPosition: 'below' })}
-          /> {$t['label.below']}
-        </label>
-      </label>
-    </div>
+  {#if config.pictogramMode === 'emboss'}
+    <h3>{$t['label.heading']}</h3>
 
     <div class="row">
       <label>
-        {$t['label.color']}
         <input
-          type="color"
-          value={config.labelColor}
-          onchange={(e) => update({ labelColor: (e.target as HTMLInputElement).value })}
+          type="checkbox"
+          checked={labelEnabled}
+          onchange={(e) => {
+            const checked = (e.target as HTMLInputElement).checked;
+            if (!checked) {
+              update({ labelText: '' });
+            } else {
+              update({ labelText: config.labelText || 'label' });
+            }
+          }}
         />
+        {$t['label.enable']}
       </label>
     </div>
+
+    {#if labelEnabled}
+      <div class="row">
+        <label class="text-label">
+          {$t['label.text']}
+          <input
+            type="text"
+            class="text-input"
+            value={config.labelText}
+            oninput={(e) => update({ labelText: (e.target as HTMLInputElement).value })}
+          />
+        </label>
+      </div>
+
+      <div class="row">
+        <label class="radio-group">
+          <label>
+            <input
+              type="radio"
+              name="labelPos"
+              value="above"
+              checked={config.labelPosition === 'above'}
+              onchange={() => update({ labelPosition: 'above' })}
+            /> {$t['label.above']}
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="labelPos"
+              value="below"
+              checked={config.labelPosition === 'below'}
+              onchange={() => update({ labelPosition: 'below' })}
+            /> {$t['label.below']}
+          </label>
+        </label>
+      </div>
+
+      <div class="row">
+        <label>
+          {$t['label.color']}
+          <input
+            type="color"
+            value={config.labelColor}
+            onchange={(e) => update({ labelColor: (e.target as HTMLInputElement).value })}
+          />
+        </label>
+      </div>
+    {/if}
   {/if}
 </div>
 

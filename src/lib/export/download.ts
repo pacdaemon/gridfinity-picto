@@ -17,6 +17,11 @@ export function downloadThreeMf(model: AssembledModel, filename = 'gridfinity-pi
   downloadBlob(new Blob([data.buffer as ArrayBuffer], { type: 'application/vnd.ms-package.3dmanufacturing-3dmodel+xml' }), filename);
 }
 
+export function downloadSingleStl(model: AssembledModel, filename = 'gridfinity-picto.stl'): void {
+  const stl = meshToStl(model.baseMesh.mesh);
+  downloadBlob(new Blob([stl], { type: 'application/octet-stream' }), filename);
+}
+
 export function downloadStlZip(model: AssembledModel, filename = 'gridfinity-picto-stl.zip'): void {
   const files: Record<string, Uint8Array> = {};
 

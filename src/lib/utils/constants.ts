@@ -31,8 +31,6 @@ export const MAGNET_DEPTH = 2.4;
 /** Distance from corner edge center to magnet center */
 export const MAGNET_INSET = 4.8;
 
-// --- Bin ---
-export const BIN_WALL_THICKNESS = 1.2;
 /** Height of one height unit above base */
 export const HEIGHT_UNIT = 7.0;
 
@@ -41,6 +39,12 @@ export const DEFAULT_EMBOSS_HEIGHT = 0.6;
 /** Engrave area = BASE_TOP - 2 * ENGRAVE_PADDING */
 export const ENGRAVE_PADDING = 3.0;
 export const ENGRAVE_SIZE = BASE_TOP - 2 * ENGRAVE_PADDING;
+
+// --- Slot (printed card pocket) ---
+/** Pocket depth for paper/card (mm) */
+export const SLOT_DEPTH = 1.0;
+/** Slit thickness for card insertion (mm) */
+export const SLOT_OPENING = 0.6;
 
 // --- Text label ---
 /** Height reserved for the text zone (mm) */
