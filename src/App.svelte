@@ -27,12 +27,15 @@
     return luminance > 0.5 ? '#000000' : '#ffffff';
   }
 
-  // Auto-fill label text and color when a new pictogram is selected
+  // Auto-fill label text and color when a new pictogram is selected (emboss mode only)
   $effect(() => {
     const picto = $selectedPictogram;
     const mappings = $filamentMappings;
+    const config = $blockConfig;
 
-    if (!picto || mappings.length === 0) return;
+    if (!picto) return;
+    if (config.pictogramMode === 'slot') return;
+    if (mappings.length === 0) return;
     if (picto._id === lastLabelPictoId) return;
 
     lastLabelPictoId = picto._id;
@@ -53,7 +56,12 @@
     const mappings = $filamentMappings;
     const config = $blockConfig;
 
-    if (!qr || mappings.length === 0) {
+    // In emboss mode, we need qr and mappings; in slot mode, we can proceed without them
+    if (config.pictogramMode === 'emboss' && (!qr || mappings.length === 0)) {
+      assembledModel.set(null);
+      return;
+    }
+    if (config.pictogramMode === 'slot' && !$selectedPictogram) {
       assembledModel.set(null);
       return;
     }
@@ -114,7 +122,9 @@
       {$t['app.backToSearch']}
     </button>
     <BlockConfig />
-    <ColorPalette />
+    {#if $blockConfig.pictogramMode === 'emboss'}
+      <ColorPalette />
+    {/if}
     <ExportPanel />
 
     {#if $modelWarnings.length > 0}

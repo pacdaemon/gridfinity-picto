@@ -55,7 +55,7 @@ export interface AssembledModel {
 }
 
 export interface BlockConfig {
-  type: 'tile' | 'bin';
+  pictogramMode: 'emboss' | 'slot';
   heightUnits: number;
   magnets: boolean;
   embossHeight: number;

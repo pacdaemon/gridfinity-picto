@@ -30,17 +30,20 @@
         <dt><span class="icon">&#128269;</span> Search</dt>
         <dd>{$t['help.search']}</dd>
 
-        <dt><span class="icon">&#9632;</span> {$t['block.type']}</dt>
-        <dd>{$t['help.blockType']}</dd>
-
         <dt><span class="icon">&#8597;</span> {$t['block.heading']}</dt>
         <dd>{$t['help.blockHeight']}</dd>
 
         <dt><span class="icon">&#9978;</span> {$t['block.magnets']}</dt>
         <dd>{$t['help.magnets']}</dd>
 
-        <dt><span class="icon">&#9650;</span> {$t['block.heading']}</dt>
+        <dt><span class="icon">&#9650;</span> {$t['block.embossMode']}</dt>
         <dd>{$t['help.emboss']}</dd>
+
+        <dt><span class="icon">&#9645;</span> {$t['block.slotMode']}</dt>
+        <dd>{$t['help.slot']}</dd>
+
+        <dt><span class="icon">&#128444;</span> {$t['export.printableImage']}</dt>
+        <dd>{$t['help.printable']}</dd>
 
         <dt><span class="icon">&#65;&#7484;</span> {$t['label.heading']}</dt>
         <dd>{$t['help.label']}</dd>

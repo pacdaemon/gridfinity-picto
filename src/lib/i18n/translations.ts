@@ -12,9 +12,6 @@ export interface TranslationSet {
 
   // BlockConfig
   'block.heading': string;
-  'block.type': string;
-  'block.tile': string;
-  'block.bin': string;
   'block.heightUnits': (n: number) => string;
   'block.magnets': string;
   'block.emboss': (mm: string) => string;
@@ -39,9 +36,16 @@ export interface TranslationSet {
   'label.below': string;
   'label.color': string;
 
+  // BlockConfig — pictogram mode
+  'block.pictogramMode': string;
+  'block.embossMode': string;
+  'block.slotMode': string;
+
   // ExportPanel
   'export.threeMf': string;
   'export.stlZip': string;
+  'export.stl': string;
+  'export.printableImage': string;
 
   // Attribution
   'attribution.text': string;
@@ -49,13 +53,14 @@ export interface TranslationSet {
   // Help
   'help.title': string;
   'help.search': string;
-  'help.blockType': string;
   'help.blockHeight': string;
   'help.magnets': string;
   'help.emboss': string;
   'help.label': string;
   'help.colors': string;
   'help.filament': string;
+  'help.slot': string;
+  'help.printable': string;
   'help.export': string;
   'help.close': string;
 }
@@ -70,12 +75,13 @@ const en: TranslationSet = {
   'grid.hint': 'Search for a pictogram above to get started.',
 
   'block.heading': 'Block Settings',
-  'block.type': 'Type:',
-  'block.tile': 'Tile',
-  'block.bin': 'Bin',
   'block.heightUnits': (n) => `Height units: ${n}`,
   'block.magnets': 'Magnet holes',
   'block.emboss': (mm) => `Emboss: ${mm}mm`,
+
+  'block.pictogramMode': 'Pictogram:',
+  'block.embossMode': 'Emboss',
+  'block.slotMode': 'Slot',
 
   'label.heading': 'Text Label',
   'label.enable': 'Show label',
@@ -96,20 +102,23 @@ const en: TranslationSet = {
 
   'export.threeMf': 'Download 3MF',
   'export.stlZip': 'Download STL (ZIP)',
+  'export.stl': 'Download STL',
+  'export.printableImage': 'Download printable image',
 
   'attribution.text':
     'Pictograms by <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.',
 
   'help.title': 'How to Use',
   'help.search': 'Type a keyword to find pictograms from the ARASAAC library.',
-  'help.blockType': 'Tile sits flat; Bin has walls to hold small items.',
   'help.blockHeight': 'Height in Gridfinity units (1 u = 7 mm).',
   'help.magnets': 'Add holes on the underside for 6 × 2 mm magnets.',
-  'help.emboss': 'How far the pictogram is raised above the surface.',
-  'help.label': 'Emboss a text label above or below the image.',
-  'help.colors': 'Colors are extracted from the pictogram automatically.',
-  'help.filament': 'Map each color to a filament for multi-color printing.',
-  'help.export': '3MF keeps colors for multi-color printers; STL ZIP gives one file per color.',
+  'help.emboss': 'Emboss raises the pictogram above the surface for multi-color 3D printing.',
+  'help.slot': 'Slot carves a pocket into the top surface for a printed pictogram card.',
+  'help.printable': 'Download a print-ready PNG image sized to fit the slot.',
+  'help.label': 'Emboss mode only. Add a text label above or below the pictogram.',
+  'help.colors': 'Emboss mode only. Colors are extracted from the pictogram automatically.',
+  'help.filament': 'Emboss mode only. Map each color to a filament for multi-color printing.',
+  'help.export': 'Emboss: 3MF (multi-color) or STL ZIP (one file per color). Slot: STL + printable image.',
   'help.close': 'Close',
 };
 
@@ -123,12 +132,13 @@ const es: TranslationSet = {
   'grid.hint': 'Busca un pictograma arriba para empezar.',
 
   'block.heading': 'Ajustes del bloque',
-  'block.type': 'Tipo:',
-  'block.tile': 'Baldosa',
-  'block.bin': 'Caj\u00f3n',
   'block.heightUnits': (n) => `Unidades de altura: ${n}`,
   'block.magnets': 'Agujeros para imanes',
   'block.emboss': (mm) => `Relieve: ${mm}mm`,
+
+  'block.pictogramMode': 'Pictograma:',
+  'block.embossMode': 'Relieve',
+  'block.slotMode': 'Ranura',
 
   'label.heading': 'Etiqueta de texto',
   'label.enable': 'Mostrar etiqueta',
@@ -149,20 +159,23 @@ const es: TranslationSet = {
 
   'export.threeMf': 'Descargar 3MF',
   'export.stlZip': 'Descargar STL (ZIP)',
+  'export.stl': 'Descargar STL',
+  'export.printableImage': 'Descargar imagen imprimible',
 
   'attribution.text':
     'Pictogramas de <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, bajo licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.',
 
   'help.title': 'Cómo usar',
   'help.search': 'Escribe una palabra clave para buscar pictogramas en la biblioteca ARASAAC.',
-  'help.blockType': 'Baldosa queda plana; Cajón tiene paredes para objetos pequeños.',
   'help.blockHeight': 'Altura en unidades Gridfinity (1 u = 7 mm).',
   'help.magnets': 'Añade agujeros en la base para imanes de 6 × 2 mm.',
-  'help.emboss': 'Cuánto sobresale el pictograma de la superficie.',
-  'help.label': 'Graba una etiqueta de texto encima o debajo de la imagen.',
-  'help.colors': 'Los colores se extraen del pictograma automáticamente.',
-  'help.filament': 'Asigna cada color a un filamento para impresión multicolor.',
-  'help.export': '3MF conserva colores para impresoras multicolor; STL ZIP da un archivo por color.',
+  'help.emboss': 'Relieve eleva el pictograma sobre la superficie para impresión 3D multicolor.',
+  'help.slot': 'Ranura crea un hueco en la superficie para insertar una tarjeta impresa.',
+  'help.printable': 'Descarga una imagen PNG lista para imprimir del tamaño de la ranura.',
+  'help.label': 'Solo en modo relieve. Añade una etiqueta de texto encima o debajo del pictograma.',
+  'help.colors': 'Solo en modo relieve. Los colores se extraen del pictograma automáticamente.',
+  'help.filament': 'Solo en modo relieve. Asigna cada color a un filamento para impresión multicolor.',
+  'help.export': 'Relieve: 3MF (multicolor) o STL ZIP (un archivo por color). Ranura: STL + imagen imprimible.',
   'help.close': 'Cerrar',
 };
 
@@ -176,12 +189,13 @@ const ca: TranslationSet = {
   'grid.hint': 'Cerca un pictograma a dalt per comen\u00e7ar.',
 
   'block.heading': 'Ajustos del bloc',
-  'block.type': 'Tipus:',
-  'block.tile': 'Rajola',
-  'block.bin': 'Calaix',
   'block.heightUnits': (n) => `Unitats d\u2019al\u00e7ada: ${n}`,
   'block.magnets': 'Forats per a imants',
   'block.emboss': (mm) => `Relleu: ${mm}mm`,
+
+  'block.pictogramMode': 'Pictograma:',
+  'block.embossMode': 'Relleu',
+  'block.slotMode': 'Ranura',
 
   'label.heading': 'Etiqueta de text',
   'label.enable': 'Mostra etiqueta',
@@ -202,20 +216,23 @@ const ca: TranslationSet = {
 
   'export.threeMf': 'Descarregar 3MF',
   'export.stlZip': 'Descarregar STL (ZIP)',
+  'export.stl': 'Descarregar STL',
+  'export.printableImage': 'Descarregar imatge imprimible',
 
   'attribution.text':
     'Pictogrames d\u2019<a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, sota llic\u00e8ncia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.',
 
   'help.title': 'Com fer servir',
   'help.search': 'Escriu una paraula clau per cercar pictogrames a la biblioteca ARASAAC.',
-  'help.blockType': 'Rajola queda plana; Calaix té parets per a objectes petits.',
   'help.blockHeight': 'Alçada en unitats Gridfinity (1 u = 7 mm).',
   'help.magnets': 'Afegeix forats a la base per a imants de 6 × 2 mm.',
-  'help.emboss': 'Quant sobresurt el pictograma de la superfície.',
-  'help.label': 'Grava una etiqueta de text a sobre o a sota de la imatge.',
-  'help.colors': 'Els colors s\u2019extreuen del pictograma automàticament.',
-  'help.filament': 'Assigna cada color a un filament per a impressió multicolor.',
-  'help.export': '3MF conserva colors per a impressores multicolor; STL ZIP dona un fitxer per color.',
+  'help.emboss': 'Relleu eleva el pictograma sobre la superfície per a impressió 3D multicolor.',
+  'help.slot': 'Ranura crea un forat a la superfície per inserir una targeta impresa.',
+  'help.printable': 'Descarrega una imatge PNG preparada per imprimir de la mida de la ranura.',
+  'help.label': 'Només en mode relleu. Afegeix una etiqueta de text a sobre o a sota del pictograma.',
+  'help.colors': 'Només en mode relleu. Els colors s\u2019extreuen del pictograma automàticament.',
+  'help.filament': 'Només en mode relleu. Assigna cada color a un filament per a impressió multicolor.',
+  'help.export': 'Relleu: 3MF (multicolor) o STL ZIP (un fitxer per color). Ranura: STL + imatge imprimible.',
   'help.close': 'Tanca',
 };
 
